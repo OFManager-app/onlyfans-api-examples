@@ -1,0 +1,2176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OFManager API (Basic)",
+    "version": "1.0.0",
+    "summary": "Read your agency's OnlyFans accounts, sales, links, team and earnings.",
+    "description": "The free part of the OFManager API. Every call is a GET that answers with JSON and changes nothing. Make a key on the API Keys page at https://platform.ofmanager.com and send it in the `x-service-api-key` header, from a server, never from a web page.\n\nMoney is whole US cents. Days are UTC. Ids are strings. One key gets 600 calls a minute; past that a call answers 429 with the seconds to wait in `Retry-After`. Every error is JSON with the reason in `error`.\n\nSending messages, chats, fans, the vault and live events are the Advanced API, which is easy to get, for any agency that asks: https://www.ofmanager.com/api/docs/advanced",
+    "termsOfService": "https://www.ofmanager.com/terms",
+    "contact": {
+      "name": "OFManager",
+      "url": "https://www.ofmanager.com/contact"
+    }
+  },
+  "externalDocs": {
+    "description": "The docs, written for people and for AI tools",
+    "url": "https://www.ofmanager.com/api/docs"
+  },
+  "servers": [
+    {
+      "url": "https://api.ofmanager.com",
+      "description": "OFManager's API server"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Accounts",
+      "description": "The creator accounts your agency connected."
+    },
+    {
+      "name": "Money",
+      "description": "Sales one by one, or already added up per account."
+    },
+    {
+      "name": "Links",
+      "description": "Tracking links and free trial links."
+    },
+    {
+      "name": "Team",
+      "description": "Employees, roles and what each person sold. The key needs Employees switched on."
+    }
+  ],
+  "paths": {
+    "/v1/accounts": {
+      "get": {
+        "operationId": "listAccounts",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List OnlyFans accounts",
+        "description": "Every OnlyFans account the key covers, with its id and whether it works right now. Start here: other calls take an `accountId` from this list.",
+        "responses": {
+          "200": {
+            "description": "The accounts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accounts"
+                },
+                "example": {
+                  "scope": "org",
+                  "accounts": [
+                    {
+                      "accountId": "123456789",
+                      "username": "example",
+                      "name": "Example",
+                      "displayName": "Example Creator",
+                      "avatarUrl": "https://public.onlyfans.com/files/.../avatar.jpg",
+                      "status": "active",
+                      "syncStatus": "live",
+                      "lastSyncAt": "2026-09-07T11:58:02Z",
+                      "linkedAt": "2026-03-14T09:12:44Z",
+                      "connected": true
+                    }
+                  ],
+                  "count": 1,
+                  "socketsTracked": true,
+                  "checkedAt": "2026-09-07T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/creator-accounts"
+        }
+      }
+    },
+    "/v1/fansly/accounts": {
+      "get": {
+        "operationId": "listFanslyAccounts",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List Fansly accounts",
+        "description": "Every Fansly account your agency connected. Needs an Organization-Wide key.",
+        "responses": {
+          "200": {
+            "description": "The accounts. A few more fields can come along: ignore the ones not listed here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanslyAccounts"
+                },
+                "example": {
+                  "accounts": [
+                    {
+                      "accountId": "123456789012345678",
+                      "username": "example",
+                      "displayName": "Example Creator",
+                      "status": "active",
+                      "connectedAt": "2026-11-04T09:12:44Z"
+                    }
+                  ],
+                  "count": 1,
+                  "checkedAt": "2026-12-21T12:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/creator-accounts"
+        }
+      }
+    },
+    "/v1/fanvue/accounts": {
+      "get": {
+        "operationId": "listFanvueAccounts",
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "List Fanvue accounts",
+        "description": "Every Fanvue account your agency connected. Needs an Organization-Wide key.",
+        "responses": {
+          "200": {
+            "description": "The accounts. A few more fields can come along: ignore the ones not listed here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FanvueAccounts"
+                },
+                "example": {
+                  "accounts": [
+                    {
+                      "accountId": "11111111-2222-4333-8444-555555555555",
+                      "handle": "example",
+                      "displayName": "Example Creator",
+                      "via": "self",
+                      "status": "active",
+                      "connectedAt": "2026-11-20T09:12:44Z"
+                    }
+                  ],
+                  "count": 1,
+                  "checkedAt": "2026-12-21T12:00:00Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/creator-accounts"
+        }
+      }
+    },
+    "/v1/revenue/transactions": {
+      "get": {
+        "operationId": "listTransactions",
+        "tags": [
+          "Money"
+        ],
+        "summary": "List sales",
+        "description": "Every sale, tip, refund and chargeback on OnlyFans, in the order we saw it or saw it change. Save rows by `id`: the later one wins. To add them up, count `netCents` of rows that are `done` or `loading`, not `deleted` and not a `chargeback`. For new ones, send the last `nextCursor` as `cursor`.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Only what we saw at or after this time. Default: the last 24 hours. Don't send it with `cursor`.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-09-07T00:00:00Z"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "`nextCursor` from the page before. Don't send it with `since`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many rows, 1 to 1000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500
+            }
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "description": "One account's `accountId`. Default: every account the key covers.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "123456789"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of sales, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transactions"
+                },
+                "example": {
+                  "transactions": [
+                    {
+                      "id": "9f2c41d07be84a5f8d13c6a2e0b75914",
+                      "accountId": "123456789",
+                      "fanId": "987654321",
+                      "kind": "tips",
+                      "description": "Tip from <a href=\"https://onlyfans.com/u987654321\">Sam</a>",
+                      "status": "done",
+                      "grossCents": 1000,
+                      "netCents": 800,
+                      "feeCents": 200,
+                      "vatCents": 0,
+                      "currency": "USD",
+                      "occurredAt": "2026-09-07T11:58:02Z",
+                      "observedAt": "2026-09-07T11:58:40.120Z",
+                      "deleted": false
+                    }
+                  ],
+                  "count": 1,
+                  "hasMore": false,
+                  "nextCursor": "1788782320120000000.9f2c41d07be84a5f8d13c6a2e0b75914",
+                  "checkedAt": "2026-09-07T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/sales"
+        }
+      }
+    },
+    "/v1/revenue/creators": {
+      "get": {
+        "operationId": "getAccountEarnings",
+        "tags": [
+          "Money"
+        ],
+        "summary": "What each account earned",
+        "description": "What each OnlyFans account earned between two days, split into subscriptions, tips, messages and posts, and the total. What an account keeps is `netCents`. `refunds` and `chargebacks` are only there to read: OnlyFans takes those sales out by itself, so don't take them off again.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day, included, UTC. At most 366 days in all. Default: the last 30 days, today included.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day, included, UTC. Default: today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-30"
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "description": "One account's `accountId`. Default: every connected account the key covers.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "123456789"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The earnings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Earnings"
+                },
+                "example": {
+                  "from": "2026-08-01",
+                  "to": "2026-08-31",
+                  "accounts": [
+                    {
+                      "platform": "onlyfans",
+                      "accountId": "123456789",
+                      "username": "example",
+                      "grossCents": 380000,
+                      "netCents": 304000,
+                      "subscriptions": {
+                        "grossCents": 100000,
+                        "netCents": 80000
+                      },
+                      "tips": {
+                        "grossCents": 50000,
+                        "netCents": 40000
+                      },
+                      "messages": {
+                        "grossCents": 200000,
+                        "netCents": 160000
+                      },
+                      "posts": {
+                        "grossCents": 30000,
+                        "netCents": 24000
+                      },
+                      "refunds": {
+                        "count": 1,
+                        "grossCents": 700,
+                        "netCents": 560
+                      },
+                      "chargebacks": {
+                        "count": 1,
+                        "grossCents": 2000,
+                        "netCents": 1600
+                      }
+                    }
+                  ],
+                  "count": 1,
+                  "total": {
+                    "grossCents": 380000,
+                    "netCents": 304000,
+                    "subscriptions": {
+                      "grossCents": 100000,
+                      "netCents": 80000
+                    },
+                    "tips": {
+                      "grossCents": 50000,
+                      "netCents": 40000
+                    },
+                    "messages": {
+                      "grossCents": 200000,
+                      "netCents": 160000
+                    },
+                    "posts": {
+                      "grossCents": 30000,
+                      "netCents": 24000
+                    },
+                    "refunds": {
+                      "count": 1,
+                      "grossCents": 700,
+                      "netCents": 560
+                    },
+                    "chargebacks": {
+                      "count": 1,
+                      "grossCents": 2000,
+                      "netCents": 1600
+                    }
+                  },
+                  "checkedAt": "2026-09-07T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/account-earnings"
+        }
+      }
+    },
+    "/v1/growth/links": {
+      "get": {
+        "operationId": "listLinks",
+        "tags": [
+          "Links"
+        ],
+        "summary": "List tracking links and free trial links",
+        "description": "Every OnlyFans tracking link and free trial link with its clicks, new fans, spenders and earnings since it was made. Deleted links are left out.",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "description": "One account's `accountId`. Default: every account the key covers.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "123456789"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only one kind. Default: both.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tracking",
+                "trial"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many links, 1 to 1000.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 500
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "`nextCursor` from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Links"
+                },
+                "example": {
+                  "links": [
+                    {
+                      "platform": "onlyfans",
+                      "accountId": "123456789",
+                      "username": "example",
+                      "id": "4410021",
+                      "kind": "tracking",
+                      "name": "Reddit bio",
+                      "url": "https://onlyfans.com/example/c12",
+                      "clicks": 1840,
+                      "joined": 212,
+                      "spenders": 31,
+                      "grossCents": 128400,
+                      "netCents": 102720,
+                      "createdAt": "2026-08-02T09:14:00Z",
+                      "observedAt": "2026-09-07T11:58:40Z"
+                    }
+                  ],
+                  "count": 1,
+                  "hasMore": false,
+                  "checkedAt": "2026-09-07T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/links"
+        }
+      }
+    },
+    "/v1/growth/links/daily": {
+      "get": {
+        "operationId": "getLinkByDay",
+        "tags": [
+          "Links"
+        ],
+        "summary": "One link, day by day",
+        "description": "New fans and earnings of one link for each day. Money counts on the day it was spent, not the day the fan joined.",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "description": "The account's `accountId`.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "123456789"
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "description": "The link's `id`, from the list of links.",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "4410021"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day, included, UTC. At most 366 days in all. Default: the last 30 days, today included.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day, included, UTC. Default: today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-30"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every day asked for.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkByDay"
+                },
+                "example": {
+                  "platform": "onlyfans",
+                  "accountId": "123456789",
+                  "linkId": "4410021",
+                  "from": "2026-09-01",
+                  "to": "2026-09-02",
+                  "days": [
+                    {
+                      "date": "2026-09-01",
+                      "newFans": 4,
+                      "grossCents": 2500,
+                      "netCents": 2000
+                    },
+                    {
+                      "date": "2026-09-02",
+                      "newFans": 0,
+                      "grossCents": 0,
+                      "netCents": 0
+                    }
+                  ],
+                  "checkedAt": "2026-09-07T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "404": {
+            "description": "The account has no such link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "no such link on this account"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/links#day-by-day"
+        }
+      }
+    },
+    "/v1/employees": {
+      "get": {
+        "operationId": "listEmployees",
+        "tags": [
+          "Team"
+        ],
+        "summary": "List employees",
+        "description": "Everyone on the agency's team: role, team, who is online and which OnlyFans accounts they can open. Needs an Organization-Wide key with Employees switched on.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "How many people, 1 to 200.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "`nextCursor` from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Employees"
+                },
+                "example": {
+                  "employees": [
+                    {
+                      "id": "mem_1",
+                      "userId": "usr_1",
+                      "name": "Dana Reyes",
+                      "email": "dana@example.com",
+                      "isOwner": false,
+                      "roles": [
+                        {
+                          "id": "role_1",
+                          "name": "Chatter"
+                        }
+                      ],
+                      "team": {
+                        "id": "team_1",
+                        "name": "Night shift"
+                      },
+                      "joinedAt": "2026-03-04T10:00:00.000Z",
+                      "status": "online",
+                      "lastActiveAt": "2026-09-07T11:59:10.000Z",
+                      "seesEveryAccount": false,
+                      "accounts": [
+                        {
+                          "accountId": "123456789",
+                          "username": "example",
+                          "displayName": "Example"
+                        }
+                      ]
+                    }
+                  ],
+                  "count": 1,
+                  "hasMore": false,
+                  "checkedAt": "2026-09-07T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/RefusedTeam"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          },
+          "502": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/employees"
+        }
+      }
+    },
+    "/v1/employees/reports": {
+      "get": {
+        "operationId": "getEmployeeReports",
+        "tags": [
+          "Team"
+        ],
+        "summary": "What each employee sold and sent",
+        "description": "Each person's PPV sales, tips, messages, unlock rate and response time between two days. OnlyFans accounts only. 30 calls a minute. Needs an Organization-Wide key with Employees switched on.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day, included, UTC. At most 92 days in all. Default: the last 30 days, today included.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-01"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day, included, UTC. Default: today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-09-30"
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "description": "One account's `accountId`. Default: all of them.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "123456789"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One row per person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReports"
+                },
+                "example": {
+                  "from": "2026-12-14",
+                  "to": "2026-12-20",
+                  "countsAutomaticSales": true,
+                  "employees": [
+                    {
+                      "userId": "usr_1",
+                      "name": "Dana Reyes",
+                      "email": "dana@example.com",
+                      "removed": false,
+                      "sales": {
+                        "grossCents": 60010,
+                        "netCents": 48008
+                      },
+                      "tips": {
+                        "grossCents": 5000,
+                        "netCents": 4000
+                      },
+                      "messagesSent": 812,
+                      "ppvsSent": 64,
+                      "ppvsUnlocked": 24,
+                      "unlockRate": 38,
+                      "fansChatted": 143,
+                      "avgResponseSeconds": 95
+                    }
+                  ],
+                  "count": 1,
+                  "checkedAt": "2026-12-21T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/RefusedTeam"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          },
+          "502": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/employee-reports"
+        }
+      }
+    },
+    "/v1/roles": {
+      "get": {
+        "operationId": "listRoles",
+        "tags": [
+          "Team"
+        ],
+        "summary": "List roles",
+        "description": "The agency's roles and how many people have each. Needs an Organization-Wide key with Employees switched on.",
+        "responses": {
+          "200": {
+            "description": "The roles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Roles"
+                },
+                "example": {
+                  "roles": [
+                    {
+                      "id": "role_1",
+                      "name": "Chatter",
+                      "description": "Chats with fans",
+                      "employees": 12
+                    }
+                  ],
+                  "count": 1,
+                  "checkedAt": "2026-09-07T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NoKey"
+          },
+          "403": {
+            "$ref": "#/components/responses/RefusedTeam"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          },
+          "500": {
+            "$ref": "#/components/responses/OurFault"
+          },
+          "502": {
+            "$ref": "#/components/responses/OurFault"
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/employees#roles"
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "transaction.observed": {
+      "post": {
+        "operationId": "onTransaction",
+        "tags": [
+          "Money"
+        ],
+        "summary": "A sale is new or changed",
+        "description": "Sent to the address you set on the API Keys page, once for every new or changed sale. Answer with any 2xx within 10 seconds. Anything else is tried four more times over about three hours.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "x-ofm-event",
+            "in": "header",
+            "required": true,
+            "description": "`transaction.observed`, or `test` for the Send Test button.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-ofm-delivery",
+            "in": "header",
+            "required": true,
+            "description": "This delivery's id. Use it to drop doubles.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-ofm-signature",
+            "in": "header",
+            "required": true,
+            "description": "`t=<unix seconds>,v1=<hex>`: HMAC-SHA256 of `<t>.<raw body>` with your signing secret.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionEvent"
+              },
+              "example": {
+                "id": "e7c9d2d4-5b1a-4c3e-9f60-2a8d7b1c4e55",
+                "type": "transaction.observed",
+                "createdAt": "2026-09-07T11:58:41.003Z",
+                "data": {
+                  "id": "9f2c41d07be84a5f8d13c6a2e0b75914",
+                  "accountId": "123456789",
+                  "fanId": "987654321",
+                  "kind": "tips",
+                  "description": "Tip from <a href=\"https://onlyfans.com/u987654321\">Sam</a>",
+                  "status": "done",
+                  "grossCents": 1000,
+                  "netCents": 800,
+                  "feeCents": 200,
+                  "vatCents": 0,
+                  "currency": "USD",
+                  "occurredAt": "2026-09-07T11:58:02Z",
+                  "observedAt": "2026-09-07T11:58:40.120Z",
+                  "deleted": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received."
+          }
+        },
+        "externalDocs": {
+          "url": "https://www.ofmanager.com/api/docs/basic/webhook"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-service-api-key",
+        "description": "A key from the API Keys page. Basic keys are free and work right away."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong, in words you can show or act on."
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "example": {
+          "error": "missing api key"
+        }
+      },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "grossCents": {
+            "type": "integer",
+            "description": "Before OnlyFans' cut. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "After OnlyFans' cut. US cents."
+          }
+        },
+        "required": [
+          "grossCents",
+          "netCents"
+        ]
+      },
+      "MoneyBack": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "How many."
+          },
+          "grossCents": {
+            "type": "integer",
+            "description": "Given back, before OnlyFans' cut. A positive number. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "Given back, after OnlyFans' cut. A positive number. US cents."
+          }
+        },
+        "required": [
+          "count",
+          "grossCents",
+          "netCents"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "The account's OnlyFans user id. Always a string. Use it as `account` in every other call."
+          },
+          "username": {
+            "type": "string",
+            "description": "The @name on OnlyFans. Left out until we have it."
+          },
+          "name": {
+            "type": "string",
+            "description": "Left out until we have it."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Left out until we have it."
+          },
+          "avatarUrl": {
+            "type": "string",
+            "description": "Left out until we have it."
+          },
+          "status": {
+            "type": "string",
+            "description": "`active` works. `credentials_expired`: link the account again. `verification_required`: the creator has to finish a check on OnlyFans. `deactivated` and `inactive`: not connected."
+          },
+          "syncStatus": {
+            "type": "string",
+            "description": "Our own sync state. Go by `status`."
+          },
+          "lastSyncAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we last read the account."
+          },
+          "linkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the account was linked."
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "Connected live right now. Only counts when `socketsTracked` is true."
+          }
+        },
+        "required": [
+          "accountId",
+          "status",
+          "connected"
+        ]
+      },
+      "Accounts": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "`org`: the key covers the whole agency. `creators`: it was made for specific accounts.",
+            "enum": [
+              "org",
+              "creators"
+            ]
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "socketsTracked": {
+            "type": "boolean",
+            "description": "Whether `connected` means anything in this answer."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "scope",
+          "accounts",
+          "count",
+          "socketsTracked",
+          "checkedAt"
+        ]
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A string, not a number. The same id can come again when the sale changes: keep the latest one. A chargeback is a row of its own, and its id starts with `cb_`."
+          },
+          "reversesTransactionId": {
+            "type": "string",
+            "description": "Only on a chargeback: an id from OnlyFans' own list of disputes. It doesn't match the `id` of any sale here."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The account's OnlyFans user id. Always a string."
+          },
+          "fanId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The fan's OnlyFans user id. Null when the sale has no fan or we don't know them yet."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`tips`, `chat_messages` (PPVs), `subscribes`, `post`, `refund`, `chargeback` or `other`. A sale that's refunded, or taken back after a dispute, keeps its id and its amounts and turns into `refund`. A `chargeback` is an extra row that shows a dispute: leave it out when you add up. Treat a kind you don't know as `other`."
+          },
+          "description": {
+            "type": "string",
+            "description": "OnlyFans' own words, as HTML with the fan's name in a link. Can be empty."
+          },
+          "status": {
+            "type": "string",
+            "description": "OnlyFans' own word. `done`: cleared. `loading`: sold, not cleared yet. `undo`: refunded, or taken back after a dispute. `pending_return`: disputed, not decided yet. Only `done` and `loading` count as income, and never the kind `chargeback`."
+          },
+          "grossCents": {
+            "type": "integer",
+            "description": "Before OnlyFans' cut. Below zero on a chargeback. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "After OnlyFans' cut. Below zero on a chargeback. US cents."
+          },
+          "feeCents": {
+            "type": "integer",
+            "description": "OnlyFans' cut. US cents."
+          },
+          "vatCents": {
+            "type": "integer",
+            "description": "VAT. US cents."
+          },
+          "currency": {
+            "type": "string",
+            "examples": [
+              "USD"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was sold. On a chargeback, the day of the dispute."
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we first saw it, or saw it change. Rows come in this order."
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "True once the sale is gone from OnlyFans."
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "fanId",
+          "kind",
+          "description",
+          "status",
+          "grossCents",
+          "netCents",
+          "feeCents",
+          "vatCents",
+          "currency",
+          "occurredAt",
+          "observedAt",
+          "deleted"
+        ]
+      },
+      "Transactions": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True: ask again with `cursor` set to `nextCursor`."
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Where this page ended. Left out when the page is empty: keep the one you have."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "transactions",
+          "count",
+          "hasMore",
+          "checkedAt"
+        ]
+      },
+      "AccountEarnings": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "onlyfans"
+            ]
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The account's OnlyFans user id. Always a string."
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grossCents": {
+            "type": "integer",
+            "description": "Everything it earned, before OnlyFans' cut. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "Everything it earned, after OnlyFans' cut. US cents."
+          },
+          "subscriptions": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "posts": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "refunds": {
+            "$ref": "#/components/schemas/MoneyBack"
+          },
+          "chargebacks": {
+            "$ref": "#/components/schemas/MoneyBack"
+          }
+        },
+        "required": [
+          "platform",
+          "accountId",
+          "username",
+          "grossCents",
+          "netCents",
+          "subscriptions",
+          "tips",
+          "messages",
+          "posts",
+          "refunds",
+          "chargebacks"
+        ]
+      },
+      "EarningsTotal": {
+        "type": "object",
+        "properties": {
+          "grossCents": {
+            "type": "integer",
+            "description": "Before OnlyFans' cut. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "After OnlyFans' cut. US cents."
+          },
+          "subscriptions": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tips": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "posts": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "refunds": {
+            "$ref": "#/components/schemas/MoneyBack"
+          },
+          "chargebacks": {
+            "$ref": "#/components/schemas/MoneyBack"
+          }
+        },
+        "required": [
+          "grossCents",
+          "netCents",
+          "subscriptions",
+          "tips",
+          "messages",
+          "posts",
+          "refunds",
+          "chargebacks"
+        ]
+      },
+      "Earnings": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day, included. UTC."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day, included. UTC."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountEarnings"
+            },
+            "description": "Every connected account, also the ones that earned nothing."
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total": {
+            "$ref": "#/components/schemas/EarningsTotal"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "accounts",
+          "count",
+          "total",
+          "checkedAt"
+        ]
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "onlyfans"
+            ]
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The account's OnlyFans user id. Always a string."
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "The link's id. Use it as `link` in the day by day call."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tracking",
+              "trial"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address a fan opens. Null when we don't know it yet."
+          },
+          "clicks": {
+            "type": "integer"
+          },
+          "joined": {
+            "type": "integer",
+            "description": "Subscribers of a tracking link, or people who claimed a free trial."
+          },
+          "spenders": {
+            "type": "integer",
+            "description": "How many of them have spent."
+          },
+          "grossCents": {
+            "type": "integer",
+            "description": "What they spent before OnlyFans' cut, less refunds and chargebacks. US cents."
+          },
+          "netCents": {
+            "type": "integer",
+            "description": "What they spent after OnlyFans' cut, less refunds and chargebacks. US cents."
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we last read the link."
+          }
+        },
+        "required": [
+          "platform",
+          "accountId",
+          "username",
+          "id",
+          "kind",
+          "name",
+          "url",
+          "clicks",
+          "joined",
+          "spenders",
+          "grossCents",
+          "netCents",
+          "createdAt",
+          "observedAt"
+        ]
+      },
+      "Links": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True: ask again with `cursor` set to `nextCursor`."
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Only there while more links remain."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "links",
+          "count",
+          "hasMore",
+          "checkedAt"
+        ]
+      },
+      "LinkByDay": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "onlyfans"
+            ]
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The account's OnlyFans user id. Always a string."
+          },
+          "linkId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day, included. UTC."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day, included. UTC."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day, UTC."
+                },
+                "newFans": {
+                  "type": "integer"
+                },
+                "grossCents": {
+                  "type": "integer",
+                  "description": "Spent that day, before OnlyFans' cut. US cents."
+                },
+                "netCents": {
+                  "type": "integer",
+                  "description": "Spent that day, after OnlyFans' cut. US cents."
+                }
+              },
+              "required": [
+                "date",
+                "newFans",
+                "grossCents",
+                "netCents"
+              ]
+            },
+            "description": "Every day asked for, also the ones with nothing."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "platform",
+          "accountId",
+          "linkId",
+          "from",
+          "to",
+          "days",
+          "checkedAt"
+        ]
+      },
+      "Employee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The membership's id."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The person's id, the same one in every call that names a person."
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they are on no team."
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When they joined the agency."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "away",
+              "offline"
+            ]
+          },
+          "lastActiveAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null when they have never been seen."
+          },
+          "seesEveryAccount": {
+            "type": "boolean",
+            "description": "True: they can open every account, and `accounts` is left out."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "description": "The account's OnlyFans user id. Always a string."
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "displayName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "accountId",
+                "username",
+                "displayName"
+              ]
+            },
+            "description": "The OnlyFans accounts this person can open."
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "email",
+          "isOwner",
+          "roles",
+          "team",
+          "joinedAt",
+          "status",
+          "lastActiveAt",
+          "seesEveryAccount"
+        ]
+      },
+      "Employees": {
+        "type": "object",
+        "properties": {
+          "employees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Employee"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True: ask again with `cursor` set to `nextCursor`. Go by this, not by how many people came back."
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Only there while more people remain."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "employees",
+          "count",
+          "hasMore",
+          "checkedAt"
+        ]
+      },
+      "EmployeeReport": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The person's id, the same one as in /v1/employees."
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean",
+            "description": "True for someone who left the team but has numbers in these days."
+          },
+          "sales": {
+            "$ref": "#/components/schemas/Money",
+            "description": "PPVs sold. Tips are apart."
+          },
+          "tips": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "messagesSent": {
+            "type": "integer"
+          },
+          "ppvsSent": {
+            "type": "integer"
+          },
+          "ppvsUnlocked": {
+            "type": "integer"
+          },
+          "unlockRate": {
+            "type": "integer",
+            "description": "Percent of the PPVs they sent that were bought."
+          },
+          "fansChatted": {
+            "type": "integer"
+          },
+          "avgResponseSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Null when no reply was timed."
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "removed",
+          "sales",
+          "tips",
+          "messagesSent",
+          "ppvsSent",
+          "ppvsUnlocked",
+          "unlockRate",
+          "fansChatted",
+          "avgResponseSeconds"
+        ]
+      },
+      "EmployeeReports": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "First day, included. UTC."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day, included. UTC."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Only there when you asked for one account."
+          },
+          "countsAutomaticSales": {
+            "type": "boolean",
+            "description": "The agency's Automatic Sales setting. False: what OFManager sent on its own counts for nobody."
+          },
+          "employees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeReport"
+            },
+            "description": "Everyone on the team, best seller first."
+          },
+          "count": {
+            "type": "integer"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "countsAutomaticSales",
+          "employees",
+          "count",
+          "checkedAt"
+        ]
+      },
+      "Roles": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "employees": {
+                  "type": "integer",
+                  "description": "How many people have the role."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "employees"
+              ]
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "roles",
+          "count",
+          "checkedAt"
+        ]
+      },
+      "FanslyAccounts": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "description": "The account's Fansly id, as text: 18 digits, or 19 for accounts made from mid-January 2027 on. Never turn it into a number."
+                },
+                "username": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "`active` works. `verification_required`, `credentials_expired` and `inactive` need the account connected again."
+                },
+                "connectedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the account was connected."
+                }
+              },
+              "required": [
+                "accountId",
+                "username",
+                "displayName",
+                "status",
+                "connectedAt"
+              ]
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "accounts",
+          "count",
+          "checkedAt"
+        ]
+      },
+      "FanvueAccounts": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "description": "The account's Fanvue id."
+                },
+                "handle": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "via": {
+                  "type": "string",
+                  "description": "How it was linked. `self`: the creator signed in. `agency`: a manager's login. The Advanced API needs it to pick a path.",
+                  "enum": [
+                    "self",
+                    "agency"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "description": "`active` works. `credentials_expired` and `inactive` need the account connected again."
+                },
+                "connectedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the account was connected."
+                }
+              },
+              "required": [
+                "accountId",
+                "handle",
+                "displayName",
+                "via",
+                "status",
+                "connectedAt"
+              ]
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we answered."
+          }
+        },
+        "required": [
+          "accounts",
+          "count",
+          "checkedAt"
+        ]
+      },
+      "TransactionEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "This event's id."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "transaction.observed",
+              "test"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When we made the event."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Transaction"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Something you sent isn't right. `error` says what.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "bad since: use RFC 3339, e.g. 2026-09-01T00:00:00Z"
+            }
+          }
+        }
+      },
+      "NoKey": {
+        "description": "The key is missing or wrong.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "invalid api key"
+            }
+          }
+        }
+      },
+      "Refused": {
+        "description": "The key can't do this. `error` says why: it doesn't cover the account, or the call came from an address the key isn't locked to.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "not authorized for this account"
+            }
+          }
+        }
+      },
+      "RefusedTeam": {
+        "description": "The key can't read employees. `error` says why: Employees is off for the key, or the key was made for specific accounts.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "this key can't read employees: turn on Employees for an SDK key on the API Keys page"
+            }
+          }
+        }
+      },
+      "TooMany": {
+        "description": "Too many calls. Wait the seconds in `Retry-After`, then try again.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "too many calls with this key: try again in 1s"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "OurFault": {
+        "description": "Something went wrong on our side. Try again.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "revenue lookup failed"
+            }
+          }
+        }
+      }
+    }
+  }
+}

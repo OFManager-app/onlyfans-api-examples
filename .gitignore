@@ -1,0 +1,5 @@
+.env
+ofmanager.db
+*.csv
+__pycache__/
+node_modules/
